@@ -27,6 +27,7 @@ var RuntimeCapabilities = []string{
 	"hook:observe",
 	"automation:register",
 	"storage:use",
+	"interceptor:register",
 }
 
 // UICapabilities is the closed per-surface UI contribution capability set.
