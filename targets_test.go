@@ -1,6 +1,9 @@
 package sdk
 
-import "testing"
+import (
+	"strings"
+	"testing"
+)
 
 func TestManifestV2ValidationAndProjection(t *testing.T) {
 	valid := Manifest{
@@ -103,5 +106,35 @@ func TestTargetsClosedSet(t *testing.T) {
 	}
 	if _, ok := ParseTarget("cli"); ok {
 		t.Fatal("cli must not be a plugin target")
+	}
+}
+
+func TestSignedManifestFieldsValidateAtomically(t *testing.T) {
+	base := Manifest{
+		ManifestVersion: ManifestVersionCurrent,
+		Name:            "demo",
+		Entry:           "demo",
+		Runtime:         &RuntimeContribution{Capabilities: []string{"tool:register"}},
+		Publisher:       "acme",
+		Signature:       strings.Repeat("ab", 64),
+		Env:             []string{"SAFE_FLAG"},
+		RequireSandbox:  true,
+	}
+	if err := ValidateManifest(base); err != nil {
+		t.Fatal(err)
+	}
+	for name, mutate := range map[string]func(*Manifest){
+		"publisher only":    func(m *Manifest) { m.Signature = "" },
+		"signature only":    func(m *Manifest) { m.Publisher = "" },
+		"short signature":   func(m *Manifest) { m.Signature = "ab" },
+		"non-hex signature": func(m *Manifest) { m.Signature = strings.Repeat("zz", 64) },
+		"bad env lower":     func(m *Manifest) { m.Env = []string{"lower"} },
+		"duplicate env":     func(m *Manifest) { m.Env = []string{"A", "A"} },
+	} {
+		manifest := base
+		mutate(&manifest)
+		if err := ValidateManifest(manifest); err == nil {
+			t.Fatalf("%s should be refused", name)
+		}
 	}
 }

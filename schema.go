@@ -25,3 +25,6 @@ func CurrentSchemaVersions() SchemaVersions {
 
 // UIDocumentSchemaVersion is the declarative UI document schema version.
 const UIDocumentSchemaVersion = 1
+
+// SignatureProtocol is the canonical plugin manifest signature payload tag.
+const SignatureProtocol = "automata-plugin-signature-v1"

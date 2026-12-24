@@ -45,6 +45,7 @@ func TestCommittedSchemaFixtureMatchesCatalogs(t *testing.T) {
 		UIDocument          int      `json:"ui_document"`
 		Automation          int      `json:"automation"`
 		PluginProtocol      string   `json:"plugin_protocol"`
+		SignatureProtocol   string   `json:"signature_protocol"`
 		Targets             []string `json:"targets"`
 		RuntimeCapabilities []string `json:"runtime_capabilities"`
 		UICapabilities      []string `json:"ui_capabilities"`
@@ -60,6 +61,9 @@ func TestCommittedSchemaFixtureMatchesCatalogs(t *testing.T) {
 		fixture.UIDocument != versions.UIDocument || fixture.Automation != versions.Automation ||
 		fixture.PluginProtocol != versions.PluginProtocol {
 		t.Fatalf("schema.json versions drifted: %#v", fixture)
+	}
+	if fixture.SignatureProtocol != SignatureProtocol {
+		t.Fatalf("signature protocol drifted: %q", fixture.SignatureProtocol)
 	}
 	if strings.Join(fixture.RuntimeCapabilities, ",") != strings.Join(RuntimeCapabilities, ",") {
 		t.Fatalf("runtime capabilities drifted: %v", fixture.RuntimeCapabilities)

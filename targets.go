@@ -60,6 +60,10 @@ type Manifest struct {
 	Targets         []string                  `json:"targets,omitempty"`
 	Runtime         *RuntimeContribution      `json:"runtime,omitempty"`
 	UI              map[Target]UIContribution `json:"ui,omitempty"`
+	Publisher       string                    `json:"publisher,omitempty"`
+	Signature       string                    `json:"signature,omitempty"`
+	Env             []string                  `json:"env,omitempty"`
+	RequireSandbox  bool                      `json:"require_sandbox,omitempty"`
 }
 
 // AllTargets is the full closed target set.
@@ -140,8 +144,47 @@ func validateTargets(targets []string) error {
 	return nil
 }
 
+func validatePublisherFields(manifest Manifest) error {
+	if manifest.Publisher == "" && manifest.Signature == "" {
+		// unsigned plugin: allowed unless an operator trust policy says otherwise
+	} else if manifest.Publisher == "" || manifest.Signature == "" {
+		return fmt.Errorf("publisher and signature must be declared together")
+	} else {
+		if strings.TrimSpace(manifest.Publisher) == "" || strings.ContainsAny(manifest.Publisher, "\x00\r\n\t") {
+			return fmt.Errorf("publisher must be a non-empty name without control characters")
+		}
+		if len(manifest.Signature) != 128 {
+			return fmt.Errorf("signature must be 128 hex characters for Ed25519")
+		}
+		for _, char := range manifest.Signature {
+			if !((char >= '0' && char <= '9') || (char >= 'a' && char <= 'f') || (char >= 'A' && char <= 'F')) {
+				return fmt.Errorf("signature must be 128 hex characters for Ed25519")
+			}
+		}
+	}
+	if len(manifest.Env) > 16 {
+		return fmt.Errorf("env may list at most 16 host variable names")
+	}
+	seen := map[string]bool{}
+	for _, name := range manifest.Env {
+		if len(name) == 0 || len(name) > 64 || seen[name] {
+			return fmt.Errorf("env entries must be unique uppercase ASCII variable names: %q", name)
+		}
+		for _, char := range name {
+			if !((char >= 'A' && char <= 'Z') || (char >= '0' && char <= '9') || char == '_') {
+				return fmt.Errorf("env entries must be unique uppercase ASCII variable names: %q", name)
+			}
+		}
+		seen[name] = true
+	}
+	return nil
+}
+
 // ValidateManifest validates legacy and versioned manifests atomically.
 func ValidateManifest(manifest Manifest) error {
+	if err := validatePublisherFields(manifest); err != nil {
+		return err
+	}
 	version := manifest.ManifestVersion
 	if version == 0 {
 		version = ManifestVersionLegacy
