@@ -15,6 +15,24 @@ capability set (pane, block, theme, control, keys), plus `Manifest`,
 capabilities or surfaces, empty and duplicate declarations, and legacy/v2
 field conflicts atomically.
 
+## Conformance kit, examples and validator
+
+`helpers.go` provides constructors for v2 manifests, UI document nodes,
+bindings, commands, event subscriptions, interceptors and automations.
+`conformance/` provides a deterministic mock host with fixture snapshot,
+surface applicability assertions, timeout/crash harness switches and diagnostic
+helpers. `examples/command-plugin/main.go` is a buildable sample plugin and
+`examples/documents/` contains UI document fixtures validated by `go test`.
+`schema.json` is the versioned schema matrix exported by the Rust host
+(`automata plugins schema` or the `print_schema` example) and checked against
+the SDK catalogs by `schema_test.go`.
+
+Validate plugins from a workspace with
+`automata plugins validate --root <workspace> [--surface tui|web|gui]`
+(or `automata extensions plugins validate`). See the umbrella
+`docs/plugin-authoring.md` for the quickstart, migration guide and version
+matrix.
+
 - Pre-production active/default branch: `main` (direct pushes allowed; single squashed `chore: init v0.1` history). Production branch and release policy activates later.
 - Commits: Angular format with DCO sign-off; PR title checked with the same checker.
 - Required check: `ci-required` (fail-closed aggregate). Local gate: `bash scripts/ci/gates.sh`; hygiene: `python3 scripts/ci/hygiene.py`; commits: `python3 scripts/ci/check_commits.py`.

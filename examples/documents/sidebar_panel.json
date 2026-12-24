@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "root": {
+    "id": "rail.stack",
+    "kind": "stack",
+    "title": "Rail stack",
+    "children": [
+      {
+        "id": "session_sidebar",
+        "kind": "list",
+        "title": "Sessions",
+        "bind": {"source": "sessions", "field": "title", "take": 8}
+      }
+    ]
+  }
+}
