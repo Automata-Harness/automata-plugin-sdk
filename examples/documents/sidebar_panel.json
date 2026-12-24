@@ -9,7 +9,7 @@
         "id": "session_sidebar",
         "kind": "list",
         "title": "Sessions",
-        "bind": {"source": "sessions", "field": "title", "take": 8}
+        "bind": { "source": "sessions", "field": "title", "take": 8 }
       }
     ]
   }

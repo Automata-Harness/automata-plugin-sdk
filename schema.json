@@ -1,11 +1,6 @@
 {
   "automation": 1,
-  "command_contexts": [
-    "global",
-    "conversation",
-    "palette",
-    "slash"
-  ],
+  "command_contexts": ["global", "conversation", "palette", "slash"],
   "event_topics": [
     "session.created",
     "session.started",
@@ -47,17 +42,7 @@
     "storage:use",
     "interceptor:register"
   ],
-  "targets": [
-    "tui",
-    "web",
-    "gui"
-  ],
-  "ui_capabilities": [
-    "ui:pane",
-    "ui:block",
-    "ui:theme",
-    "ui:control",
-    "ui:keys"
-  ],
+  "targets": ["tui", "web", "gui"],
+  "ui_capabilities": ["ui:pane", "ui:block", "ui:theme", "ui:control", "ui:keys"],
   "ui_document": 1
 }
