@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "root": {
+    "id": "header.stack",
+    "kind": "stack",
+    "title": "Tabs stack",
+    "children": [
+      {
+        "id": "session_tabs",
+        "kind": "tab-strip",
+        "title": "Session tabs",
+        "bind": { "source": "open_sessions", "field": "title", "take": 8 }
+      },
+      {
+        "id": "session_tab_hover",
+        "kind": "hover-card",
+        "title": "Session details",
+        "bind": { "source": "open_sessions", "format": "{title} - {status}" }
+      }
+    ]
+  }
+}

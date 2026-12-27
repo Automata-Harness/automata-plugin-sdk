@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "root": {
+    "id": "pane.stack",
+    "kind": "stack",
+    "title": "Pane stack",
+    "children": [
+      {
+        "id": "surface.scene",
+        "kind": "scene-ref",
+        "fallback": "Custom pane preview unavailable on this surface"
+      }
+    ]
+  }
+}
