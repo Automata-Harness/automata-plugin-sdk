@@ -8,7 +8,7 @@ import (
 	"fmt"
 	"os"
 
-	sdk "github.com/Automata-Harness/replen-plugin-sdk"
+	sdk "github.com/replen-harness/replen-plugin-sdk"
 )
 
 func reply(id any, result any) {
