@@ -34,7 +34,7 @@
     "policy.answer",
     "secret.access"
   ],
-  "signature_protocol": "automata-plugin-signature-v1",
+  "signature_protocol": "replen-plugin-signature-v1",
   "runtime_capabilities": [
     "tool:register",
     "command:register",

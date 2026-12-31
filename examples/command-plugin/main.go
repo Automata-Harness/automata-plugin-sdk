@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
-// Example Automata Go plugin using the typed SDK registration and command helpers.
+// Example Replen Go plugin using the typed SDK registration and command helpers.
 package main
 
 import (
@@ -8,7 +8,7 @@ import (
 	"fmt"
 	"os"
 
-	sdk "github.com/Automata-Harness/automata-plugin-sdk"
+	sdk "github.com/Automata-Harness/replen-plugin-sdk"
 )
 
 func reply(id any, result any) {
