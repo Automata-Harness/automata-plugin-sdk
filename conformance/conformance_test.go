@@ -6,7 +6,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/Automata-Harness/automata-plugin-sdk"
+	"github.com/replen-harness/replen-plugin-sdk"
 )
 
 func testManifest(t *testing.T) sdk.Manifest {

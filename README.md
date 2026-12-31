@@ -1,6 +1,6 @@
-# automata-plugin-sdk
+# replen-plugin-sdk
 
-Go SDK for building Automata UI plugins: manifest v1/v2 validation, closed TUI/Web/GUI target and capability sets, the JSON-RPC plugin loop, typed helpers, a conformance kit and the schema matrix.
+Go SDK for building Replen UI plugins: manifest v1/v2 validation, closed TUI/Web/GUI target and capability sets, the JSON-RPC plugin loop, typed helpers, a conformance kit and the schema matrix.
 
 ## Status
 
@@ -39,18 +39,18 @@ go test ./...
 go build -o /tmp/example-command ./examples/command-plugin
 ```
 
-Validate plugins in a workspace with the Automata CLI:
+Validate plugins in a workspace with the Replen CLI:
 
 ```sh
-automata extensions plugins validate --root <workspace>
-automata extensions plugins validate --root <workspace> --surface tui
+replen extensions plugins validate --root <workspace>
+replen extensions plugins validate --root <workspace> --surface tui
 ```
 
 ## Documentation
 
 - Reference: [targets.go](targets.go), [helpers.go](helpers.go), [intercept.go](intercept.go), [commands.go](commands.go), [automation.go](automation.go), [schema.json](schema.json)
 - Conformance kit and sample: [conformance/conformance.go](conformance/conformance.go), [examples/command-plugin/main.go](examples/command-plugin/main.go)
-- Umbrella docs: [plugin authoring](../automata/docs/plugin-authoring.md), [extensions](../automata/docs/extensions.md), [architecture](../automata/docs/architecture.md), [install](../automata/docs/install.md)
+- Umbrella docs: [plugin authoring](../replen/docs/plugin-authoring.md), [extensions](../replen/docs/extensions.md), [architecture](../replen/docs/architecture.md), [install](../replen/docs/install.md)
 
 ## Contributing
 

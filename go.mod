@@ -1,3 +1,3 @@
-module github.com/Automata-Harness/automata-plugin-sdk
+module github.com/replen-harness/replen-plugin-sdk
 
 go 1.22

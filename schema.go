@@ -3,7 +3,7 @@ package sdk
 
 // SchemaVersions is the versioned schema matrix shared with the Rust host.
 // Regenerated contract constants are checked by schema_test.go; the Rust host
-// exports the same closed sets from automata-plugins schema::plugin_schema_json.
+// exports the same closed sets from replen-plugins schema::plugin_schema_json.
 type SchemaVersions struct {
 	ManifestLegacy  int    `json:"manifest_legacy"`
 	ManifestCurrent int    `json:"manifest_current"`
@@ -27,4 +27,4 @@ func CurrentSchemaVersions() SchemaVersions {
 const UIDocumentSchemaVersion = 1
 
 // SignatureProtocol is the canonical plugin manifest signature payload tag.
-const SignatureProtocol = "automata-plugin-signature-v1"
+const SignatureProtocol = "replen-plugin-signature-v1"
