@@ -1,4 +1,4 @@
-// Package sdk is the reusable Go protocol surface for Automata UI plugins.
+// Package sdk is the reusable Go protocol surface for Replen UI plugins.
 package sdk
 
 import (
