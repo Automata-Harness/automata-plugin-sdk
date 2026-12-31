@@ -9,7 +9,7 @@ import (
 	"fmt"
 	"sync"
 
-	"github.com/Automata-Harness/replen-plugin-sdk"
+	"github.com/replen-harness/replen-plugin-sdk"
 )
 
 // ErrSimulatedTimeout is returned by the mock host timeout harness.
