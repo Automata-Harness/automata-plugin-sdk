@@ -136,8 +136,5 @@ func ValidateEventSubscription(manifest Manifest, subscription EventSubscription
 }
 
 func manifestRuntimeAllows(manifest Manifest, capability string) bool {
-	if manifest.ManifestVersion == ManifestVersionCurrent {
-		return manifest.Runtime != nil && contains(manifest.Runtime.Capabilities, capability)
-	}
-	return contains(manifest.Capabilities, capability)
+	return manifest.Runtime != nil && contains(manifest.Runtime.Capabilities, capability)
 }

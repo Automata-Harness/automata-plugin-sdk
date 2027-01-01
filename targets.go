@@ -14,11 +14,11 @@ const (
 	TargetGUI Target = "gui"
 )
 
-// Manifest schema versions understood by the Rust host and this SDK.
-const (
-	ManifestVersionLegacy  = 1
-	ManifestVersionCurrent = 2
-)
+// ManifestVersion is the plugin manifest format understood by the Rust host and this SDK.
+const ManifestVersion = 2
+
+// ManifestVersionCurrent is kept as the exported spelling for existing plugins.
+const ManifestVersionCurrent = ManifestVersion
 
 // RuntimeCapabilities is the closed runtime capability set.
 var RuntimeCapabilities = []string{
@@ -180,55 +180,29 @@ func validatePublisherFields(manifest Manifest) error {
 	return nil
 }
 
-// ValidateManifest validates legacy and versioned manifests atomically.
+// ValidateManifest validates one plugin manifest format atomically.
 func ValidateManifest(manifest Manifest) error {
 	if err := validatePublisherFields(manifest); err != nil {
 		return err
 	}
 	version := manifest.ManifestVersion
 	if version == 0 {
-		version = ManifestVersionLegacy
+		version = ManifestVersion
 	}
-	if version != ManifestVersionLegacy && version != ManifestVersionCurrent {
-		return fmt.Errorf("unsupported manifest_version %d; expected 1 or 2", version)
+	if version != ManifestVersion {
+		return fmt.Errorf("unsupported manifest_version %d; the supported plugin manifest uses manifest_version = %d", version, ManifestVersion)
 	}
 	if strings.TrimSpace(manifest.Name) == "" || strings.TrimSpace(manifest.Entry) == "" {
 		return fmt.Errorf("name and entry are required")
 	}
-	if version == ManifestVersionLegacy {
-		if manifest.Runtime != nil || len(manifest.UI) > 0 {
-			return fmt.Errorf("manifest_version 1 cannot declare runtime or ui parts; use manifest_version = 2")
-		}
-		if len(manifest.Targets) > 0 {
-			if err := validateTargets(manifest.Targets); err != nil {
-				return err
-			}
-		}
-		legacy := append([]string{}, RuntimeCapabilities...)
-		legacy = append(legacy, UICapabilities...)
-		seen := map[string]bool{}
-		for _, capability := range manifest.Capabilities {
-			if capability == "" || strings.ContainsAny(capability, "\x00\r\n\t") {
-				return fmt.Errorf("capabilities contains an empty or control-character capability")
-			}
-			if seen[capability] {
-				return fmt.Errorf("capabilities duplicates capability %q", capability)
-			}
-			seen[capability] = true
-			if !contains(legacy, capability) {
-				return fmt.Errorf("capabilities contains unknown capability %q", capability)
-			}
-		}
-		return nil
-	}
 	if len(manifest.Capabilities) > 0 {
-		return fmt.Errorf("manifest_version 2 cannot combine legacy capabilities with runtime/ui parts")
+		return fmt.Errorf("a plugin manifest declares capabilities under [runtime] or [ui.<surface>], not a top-level capabilities list")
 	}
 	if len(manifest.Targets) > 0 {
-		return fmt.Errorf("manifest_version 2 declares UI surfaces under ui.<surface>, not legacy targets")
+		return fmt.Errorf("a plugin manifest declares UI surfaces under [ui.<surface>], not top-level targets")
 	}
 	if manifest.Runtime == nil && len(manifest.UI) == 0 {
-		return fmt.Errorf("manifest_version 2 requires a runtime or ui contribution")
+		return fmt.Errorf("a plugin manifest requires a [runtime] or [ui.<surface>] contribution")
 	}
 	if manifest.Runtime != nil {
 		if len(manifest.Runtime.Capabilities) == 0 {
@@ -260,39 +234,17 @@ func ValidateManifest(manifest Manifest) error {
 
 // RuntimeCapabilitiesFor returns runtime capabilities for a manifest.
 func RuntimeCapabilitiesFor(manifest Manifest) []string {
-	if manifest.ManifestVersion == ManifestVersionCurrent {
-		if manifest.Runtime == nil {
-			return nil
-		}
-		return append([]string{}, manifest.Runtime.Capabilities...)
+	if manifest.Runtime == nil {
+		return nil
 	}
-	var capabilities []string
-	for _, capability := range manifest.Capabilities {
-		if IsRuntimeCapability(capability) {
-			capabilities = append(capabilities, capability)
-		}
-	}
-	return capabilities
+	return append([]string{}, manifest.Runtime.Capabilities...)
 }
 
 // UITargetsFor returns declared UI surfaces in canonical order.
 func UITargetsFor(manifest Manifest) []Target {
-	if manifest.ManifestVersion == ManifestVersionCurrent {
-		var targets []Target
-		for _, target := range AllTargets() {
-			if _, ok := manifest.UI[target]; ok {
-				targets = append(targets, target)
-			}
-		}
-		return targets
-	}
-	if len(manifest.Targets) == 0 {
-		return AllTargets()
-	}
 	var targets []Target
-	for _, raw := range manifest.Targets {
-		target, ok := ParseTarget(raw)
-		if ok {
+	for _, target := range AllTargets() {
+		if _, ok := manifest.UI[target]; ok {
 			targets = append(targets, target)
 		}
 	}
@@ -301,32 +253,15 @@ func UITargetsFor(manifest Manifest) []Target {
 
 // UICapabilitiesFor returns UI capabilities granted to one surface.
 func UICapabilitiesFor(manifest Manifest, surface Target) []string {
-	if manifest.ManifestVersion == ManifestVersionCurrent {
-		contribution, ok := manifest.UI[surface]
-		if !ok {
-			return nil
-		}
-		return append([]string{}, contribution.Capabilities...)
+	contribution, ok := manifest.UI[surface]
+	if !ok {
+		return nil
 	}
-	for _, target := range UITargetsFor(manifest) {
-		if target == surface {
-			var capabilities []string
-			for _, capability := range manifest.Capabilities {
-				if IsUICapability(capability) {
-					capabilities = append(capabilities, capability)
-				}
-			}
-			return capabilities
-		}
-	}
-	return nil
+	return append([]string{}, contribution.Capabilities...)
 }
 
 // DeclaredCapabilities returns unique capabilities across runtime and UI parts.
 func DeclaredCapabilities(manifest Manifest) []string {
-	if manifest.ManifestVersion != ManifestVersionCurrent {
-		return append([]string{}, manifest.Capabilities...)
-	}
 	capabilities := RuntimeCapabilitiesFor(manifest)
 	for _, target := range UITargetsFor(manifest) {
 		for _, capability := range UICapabilitiesFor(manifest, target) {

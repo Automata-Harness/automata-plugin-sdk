@@ -1,6 +1,6 @@
 # replen-plugin-sdk
 
-Go SDK for building Replen UI plugins: manifest v1/v2 validation, closed TUI/Web/GUI target and capability sets, the JSON-RPC plugin loop, typed helpers, a conformance kit and the schema matrix.
+Go SDK for building Replen UI plugins: manifest validation, closed TUI/Web/GUI target and capability sets, the JSON-RPC plugin loop, typed helpers, a conformance kit and the schema matrix.
 
 ## Status
 
@@ -26,7 +26,7 @@ bash scripts/ci/gates.sh
 
 | Package or file            | Contents                                                                                                                                                            |
 | -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `.` (`sdk`)                | Manifest v1/v2 types and validation, closed targets and capabilities, helpers, commands, events, interceptors, automations, `Serve` and the JSON-RPC protocol types |
+| `.` (`sdk`)                | Manifest types and validation, closed targets and capabilities, helpers, commands, events, interceptors, automations, `Serve` and the JSON-RPC protocol types |
 | `conformance/`             | Deterministic mock host, fixture snapshot, surface applicability assertions, timeout/crash harness switches and diagnostics                                         |
 | `examples/command-plugin/` | Buildable sample plugin using the typed SDK registration and command helpers                                                                                        |
 | `examples/documents/`      | UI document fixtures validated by `go test`                                                                                                                         |

@@ -5,7 +5,7 @@ import (
 	"testing"
 )
 
-func TestManifestV2ValidationAndProjection(t *testing.T) {
+func TestManifestValidationAndProjection(t *testing.T) {
 	valid := Manifest{
 		ManifestVersion: ManifestVersionCurrent,
 		Name:            "multi",
@@ -37,24 +37,14 @@ func TestManifestV2ValidationAndProjection(t *testing.T) {
 	if got := DeclaredCapabilities(valid); len(got) != 4 {
 		t.Fatalf("unexpected declared capabilities: %v", got)
 	}
-	legacy := Manifest{
-		Name:         "legacy",
+	if err := ValidateManifest(Manifest{
+		Name:         "old",
 		Version:      "0.1.0",
-		Entry:        "legacy",
+		Entry:        "old",
 		Capabilities: []string{"ui:pane", "tool:register"},
 		Targets:      []string{"tui", "web"},
-	}
-	if err := ValidateManifest(legacy); err != nil {
-		t.Fatalf("legacy manifest refused: %v", err)
-	}
-	if got := UITargetsFor(legacy); len(got) != 2 {
-		t.Fatalf("legacy targets: %v", got)
-	}
-	if got := UICapabilitiesFor(legacy, TargetWeb); len(got) != 1 || got[0] != "ui:pane" {
-		t.Fatalf("legacy UI capabilities: %v", got)
-	}
-	if got := UICapabilitiesFor(legacy, TargetGUI); len(got) != 0 {
-		t.Fatalf("legacy gui should be empty: %v", got)
+	}); err == nil {
+		t.Fatal("a manifest without runtime/ui contributions was accepted")
 	}
 }
 
@@ -71,20 +61,20 @@ func TestManifestValidationRejectsInvalidPartsAtomically(t *testing.T) {
 	}{
 		{"unsupported version", Manifest{ManifestVersion: 3, Name: "x", Entry: "x", Capabilities: []string{"ui:pane"}}},
 		{"missing identity", Manifest{ManifestVersion: ManifestVersionCurrent}},
-		{"v1 runtime part", Manifest{ManifestVersion: 1, Name: "x", Entry: "x", Runtime: &RuntimeContribution{Capabilities: []string{"tool:register"}}}},
-		{"v1 unknown cap", Manifest{Name: "x", Entry: "x", Capabilities: []string{"tool:script"}}},
-		{"v1 duplicate target", Manifest{Name: "x", Entry: "x", Targets: []string{"tui", "tui"}}},
-		{"v1 unknown target", Manifest{Name: "x", Entry: "x", Targets: []string{"cli"}}},
-		{"v2 legacy cap conflict", Manifest{ManifestVersion: ManifestVersionCurrent, Name: "x", Entry: "x", Capabilities: []string{"ui:pane"}, Runtime: &RuntimeContribution{Capabilities: []string{"tool:register"}}}},
-		{"v2 legacy target conflict", Manifest{ManifestVersion: ManifestVersionCurrent, Name: "x", Entry: "x", Targets: []string{"tui"}, Runtime: &RuntimeContribution{Capabilities: []string{"tool:register"}}}},
-		{"v2 no parts", base},
-		{"v2 empty runtime", Manifest{ManifestVersion: ManifestVersionCurrent, Name: "x", Entry: "x", Runtime: &RuntimeContribution{Capabilities: []string{}}}},
-		{"v2 unknown runtime", Manifest{ManifestVersion: ManifestVersionCurrent, Name: "x", Entry: "x", Runtime: &RuntimeContribution{Capabilities: []string{"tool:script"}}}},
-		{"v2 duplicate runtime", Manifest{ManifestVersion: ManifestVersionCurrent, Name: "x", Entry: "x", Runtime: &RuntimeContribution{Capabilities: []string{"tool:register", "tool:register"}}}},
-		{"v2 unknown surface", Manifest{ManifestVersion: ManifestVersionCurrent, Name: "x", Entry: "x", UI: map[Target]UIContribution{Target("cli"): {Capabilities: []string{"ui:pane"}}}}},
-		{"v2 empty ui contribution", Manifest{ManifestVersion: ManifestVersionCurrent, Name: "x", Entry: "x", UI: map[Target]UIContribution{TargetWeb: {Capabilities: []string{}}}}},
-		{"v2 unknown ui cap", Manifest{ManifestVersion: ManifestVersionCurrent, Name: "x", Entry: "x", UI: map[Target]UIContribution{TargetWeb: {Capabilities: []string{"ui:script"}}}}},
-		{"v2 duplicate ui cap", Manifest{ManifestVersion: ManifestVersionCurrent, Name: "x", Entry: "x", UI: map[Target]UIContribution{TargetWeb: {Capabilities: []string{"ui:pane", "ui:pane"}}}}},
+		{"unsupported format", Manifest{ManifestVersion: 1, Name: "x", Entry: "x", Runtime: &RuntimeContribution{Capabilities: []string{"tool:register"}}}},
+		{"unknown cap", Manifest{Name: "x", Entry: "x", Capabilities: []string{"tool:script"}}},
+		{"duplicate target", Manifest{Name: "x", Entry: "x", Targets: []string{"tui", "tui"}}},
+		{"unknown target", Manifest{Name: "x", Entry: "x", Targets: []string{"cli"}}},
+		{"capability conflict", Manifest{ManifestVersion: ManifestVersionCurrent, Name: "x", Entry: "x", Capabilities: []string{"ui:pane"}, Runtime: &RuntimeContribution{Capabilities: []string{"tool:register"}}}},
+		{"target conflict", Manifest{ManifestVersion: ManifestVersionCurrent, Name: "x", Entry: "x", Targets: []string{"tui"}, Runtime: &RuntimeContribution{Capabilities: []string{"tool:register"}}}},
+		{"no parts", base},
+		{"empty runtime", Manifest{ManifestVersion: ManifestVersionCurrent, Name: "x", Entry: "x", Runtime: &RuntimeContribution{Capabilities: []string{}}}},
+		{"unknown runtime", Manifest{ManifestVersion: ManifestVersionCurrent, Name: "x", Entry: "x", Runtime: &RuntimeContribution{Capabilities: []string{"tool:script"}}}},
+		{"duplicate runtime", Manifest{ManifestVersion: ManifestVersionCurrent, Name: "x", Entry: "x", Runtime: &RuntimeContribution{Capabilities: []string{"tool:register", "tool:register"}}}},
+		{"unknown surface", Manifest{ManifestVersion: ManifestVersionCurrent, Name: "x", Entry: "x", UI: map[Target]UIContribution{Target("cli"): {Capabilities: []string{"ui:pane"}}}}},
+		{"empty ui contribution", Manifest{ManifestVersion: ManifestVersionCurrent, Name: "x", Entry: "x", UI: map[Target]UIContribution{TargetWeb: {Capabilities: []string{}}}}},
+		{"unknown ui cap", Manifest{ManifestVersion: ManifestVersionCurrent, Name: "x", Entry: "x", UI: map[Target]UIContribution{TargetWeb: {Capabilities: []string{"ui:script"}}}}},
+		{"duplicate ui cap", Manifest{ManifestVersion: ManifestVersionCurrent, Name: "x", Entry: "x", UI: map[Target]UIContribution{TargetWeb: {Capabilities: []string{"ui:pane", "ui:pane"}}}}},
 	}
 	for _, tc := range cases {
 		if err := ValidateManifest(tc.manifest); err == nil {

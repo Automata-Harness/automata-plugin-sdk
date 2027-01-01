@@ -37,7 +37,7 @@ type MockHost struct {
 	mu            sync.Mutex
 }
 
-// NewMockHost validates a v2 manifest and constructs a fixture host.
+// NewMockHost validates a manifest and constructs a fixture host.
 func NewMockHost(manifest sdk.Manifest, surface sdk.Target) (*MockHost, error) {
 	if err := sdk.ValidateManifest(manifest); err != nil {
 		return nil, err

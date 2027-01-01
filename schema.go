@@ -5,21 +5,19 @@ package sdk
 // Regenerated contract constants are checked by schema_test.go; the Rust host
 // exports the same closed sets from replen-plugins schema::plugin_schema_json.
 type SchemaVersions struct {
-	ManifestLegacy  int    `json:"manifest_legacy"`
-	ManifestCurrent int    `json:"manifest_current"`
-	UIDocument      int    `json:"ui_document"`
-	Automation      int    `json:"automation"`
-	PluginProtocol  string `json:"plugin_protocol"`
+	Manifest       int    `json:"manifest"`
+	UIDocument     int    `json:"ui_document"`
+	Automation     int    `json:"automation"`
+	PluginProtocol string `json:"plugin_protocol"`
 }
 
 // CurrentSchemaVersions returns the versioned schema matrix.
 func CurrentSchemaVersions() SchemaVersions {
 	return SchemaVersions{
-		ManifestLegacy:  ManifestVersionLegacy,
-		ManifestCurrent: ManifestVersionCurrent,
-		UIDocument:      UIDocumentSchemaVersion,
-		Automation:      AutomationSchemaVersion,
-		PluginProtocol:  "jsonrpc-lines-v1",
+		Manifest:       ManifestVersion,
+		UIDocument:     UIDocumentSchemaVersion,
+		Automation:     AutomationSchemaVersion,
+		PluginProtocol: "jsonrpc-lines-v1",
 	}
 }
 

@@ -10,7 +10,7 @@ import (
 
 func TestVersionedSchemaMatrixAndSurfaceSimulator(t *testing.T) {
 	versions := CurrentSchemaVersions()
-	if versions.ManifestLegacy != 1 || versions.ManifestCurrent != 2 || versions.UIDocument != 1 || versions.Automation != 1 || versions.PluginProtocol != "jsonrpc-lines-v1" {
+	if versions.Manifest != 2 || versions.UIDocument != 1 || versions.Automation != 1 || versions.PluginProtocol != "jsonrpc-lines-v1" {
 		t.Fatalf("schema matrix drifted: %#v", versions)
 	}
 	if len(RuntimeCapabilities) != 6 || len(UICapabilities) != 5 {
@@ -40,8 +40,7 @@ func TestCommittedSchemaFixtureMatchesCatalogs(t *testing.T) {
 		t.Fatal(err)
 	}
 	var fixture struct {
-		ManifestLegacy      int      `json:"manifest_legacy"`
-		ManifestCurrent     int      `json:"manifest_current"`
+		Manifest            int      `json:"manifest"`
 		UIDocument          int      `json:"ui_document"`
 		Automation          int      `json:"automation"`
 		PluginProtocol      string   `json:"plugin_protocol"`
@@ -57,7 +56,7 @@ func TestCommittedSchemaFixtureMatchesCatalogs(t *testing.T) {
 		t.Fatal(err)
 	}
 	versions := CurrentSchemaVersions()
-	if fixture.ManifestLegacy != versions.ManifestLegacy || fixture.ManifestCurrent != versions.ManifestCurrent ||
+	if fixture.Manifest != versions.Manifest ||
 		fixture.UIDocument != versions.UIDocument || fixture.Automation != versions.Automation ||
 		fixture.PluginProtocol != versions.PluginProtocol {
 		t.Fatalf("schema.json versions drifted: %#v", fixture)
